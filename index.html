@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Catch the Ball Game</title>
+<style>
+    body {
+        margin: 0;
+        background: #111;
+        overflow: hidden;
+        font-family: Arial, sans-serif;
+        color: #fff;
+        text-align: center;
+    }
+
+    #player {
+        width: 100px;
+        height: 20px;
+        background: #00ff88;
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        border-radius: 5px;
+    }
+
+    #ball {
+        width: 30px;
+        height: 30px;
+        background: #ff0066;
+        border-radius: 50%;
+        position: absolute;
+        top: -40px;
+        left: 50%;
+    }
+
+    #score {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        font-size: 20px;
+    }
+</style>
+</head>
+<body>
+
+<div id="player"></div>
+<div id="ball"></div>
+<div id="score">Score: 0</div>
+
+<script>
+    const player = document.getElementById("player");
+    const ball = document.getElementById("ball");
+    const scoreDisplay = document.getElementById("score");
+
+    let score = 0;
+    let ballSpeed = 3;
+
+    // Move player with mouse
+    document.addEventListener("mousemove", (e) => {
+        player.style.left = e.clientX - player.offsetWidth / 2 + "px";
+    });
+
+    // Ball falling loop
+    function dropBall() {
+        let ballX = Math.random() * (window.innerWidth - 30);
+        let ballY = -40;
+
+        ball.style.left = ballX + "px";
+
+        function fall() {
+            ballY += ballSpeed;
+            ball.style.top = ballY + "px";
+
+            const playerRect = player.getBoundingClientRect();
+            const ballRect = ball.getBoundingClientRect();
+
+            // Check collision
+            if (
+                ballRect.bottom >= playerRect.top &&
+                ballRect.left < playerRect.right &&
+                ballRect.right > playerRect.left
+            ) {
+                score++;
+                scoreDisplay.textContent = "Score: " + score;
+                ballSpeed += 0.3; // Increase difficulty
+                resetBall();
+                return;
+            }
+
+            // Missed ball
+            if (ballY > window.innerHeight) {
+                alert("Game Over! Your score: " + score);
+                window.location.reload();
+                return;
+            }
+            requestAnimationFrame(fall);
+        }
+        fall();
+    }
+
+    function resetBall() {
+        ball.style.top = "-40px";
+        dropBall();
+    }
+
+    dropBall();
+</script>
+
+</body>
+</html>
